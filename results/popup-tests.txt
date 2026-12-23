@@ -1,0 +1,7 @@
+PASS: coordinates, edge ordering, multitouch ownership, drag coalescing, release, cancellation, ring wrap and overflow
+Reproduced old 2844x1260 confirm at x=1305 triggers cancel
+PASS 2844x1260 confirm / gap / cancel
+PASS 2400x1080 confirm / gap / cancel
+PASS 1920x1080 confirm / gap / cancel
+PASS 1280x720 confirm / gap / cancel
+PASS 2560x1600 confirm / gap / cancel

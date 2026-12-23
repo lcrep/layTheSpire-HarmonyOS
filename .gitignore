@@ -1,0 +1,14 @@
+/work/
+/.hvigor/
+/.idea/
+/build/
+/entry/build/
+/entry/.cxx/
+/entry/.preview/
+/oh_modules/
+/entry/oh_modules/
+/local.properties
+/entry/src/main/resources/rawfile/desktop.bin
+/dist/
+*.hap
+*.app

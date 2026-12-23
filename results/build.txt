@@ -1,0 +1,9 @@
+HAP SHA256 6F6B93A55A3AA2A5A52A2182EE597B314DEAE3F782E4FD4B06DD7B0D62E1398F
+HAP bytes 63471760
+Bundle org.local.slaythespire, packaged icon matches app_icon.png
+libs/x86_64/libslaythespire.so 30101368 bytes, ELF machine 62
+libs/arm64-v8a/libslaythespire.so 30644000 bytes, ELF machine 183
+TeaVM C inputs 3187, com/megacrit entries 2096
+Resource pack 393808411 bytes SHA256 A9E35C25678CF3BB7B0F139668F51A61840E4151A195C6851F14F69CB4638CC7
+AOT display and touch policy checks passed.
+Package checks only. Runtime not verified.

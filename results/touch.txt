@@ -1,0 +1,1 @@
+PASS: coordinates, edge ordering, multitouch ownership, drag coalescing, release, cancellation, ring wrap and overflow

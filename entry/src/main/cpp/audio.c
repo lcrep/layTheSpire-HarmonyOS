@@ -1,0 +1,222 @@
+#include "menu.h"
+#include <stsvita_glue.h>
+#include <ohaudio/native_audiostreambuilder.h>
+#include <ohaudio/native_audiorenderer.h>
+#include <stdlib.h>
+#include <string.h>
+#include <pthread.h>
+#include <math.h>
+#include <stdatomic.h>
+#define STB_VORBIS_NO_PUSHDATA_API
+#include <stb_vorbis.c>
+
+// Only the game thread opens files and allocates PCM. The audio callback just mixes.
+enum { RATE=44100, MAX_CLIPS=768, MAX_VOICES=32 };
+typedef struct {
+    char *path;
+    int16_t *pcm;
+    int frames,channels,rate;
+} Clip;
+typedef struct {
+    Clip *clip;
+    double pos;
+    float volume,pitch,pan;
+    bool active,loop,music;
+    int id;
+} Voice;
+static Clip clips[MAX_CLIPS];
+static Voice voices[MAX_VOICES];
+static pthread_mutex_t mux=PTHREAD_MUTEX_INITIALIZER;
+static OH_AudioRenderer *renderer;
+static atomic_bool suspended;
+static atomic_uint music_frames,sfx_frames;
+static int serial;
+static int16_t quantize(float x) {
+    return x>32767 ? 32767 : x< -32768 ? -32768 : (int16_t)x;
+}
+static OH_AudioData_Callback_Result render(OH_AudioRenderer *r,void *data,void *dst,int32_t len) {
+    memset(dst,0,len);
+    if (atomic_load(&suspended) || pthread_mutex_trylock(&mux))
+        return AUDIO_DATA_CALLBACK_RESULT_VALID;
+    int16_t *pcm=dst;
+    unsigned m=0,s=0;
+    for (int i=0;i<MAX_VOICES;i++) {
+        Voice *v=&voices[i];
+        if (!v->active || !v->clip) continue;
+        Clip *c=v->clip;
+        double step=(double)c->rate/RATE*v->pitch;
+        float left=v->volume*(v->pan>0 ? 1-v->pan:1);
+        float right=v->volume*(v->pan<0 ? 1+v->pan:1);
+        for (int j=0; j<len/4; j++) {
+            if (v->pos>=c->frames) {
+                if (!v->loop) {v->active=false;v->pos=0;break;}
+                v->pos=fmod(v->pos,c->frames);
+            }
+            int index=(int)v->pos;
+            float frac=v->pos-index;
+            int16_t *a=c->pcm+index*c->channels;
+            int16_t *b=index+1<c->frames ? a+c->channels:a;
+            int ch=c->channels-1;
+            float l=(a[0]+frac*(b[0]-a[0]))*left;
+            float h=(a[ch]+frac*(b[ch]-a[ch]))*right;
+            pcm[2*j]=quantize(pcm[2*j]+l);
+            pcm[2*j+1]=quantize(pcm[2*j+1]+h);
+            if (fabsf(l)+fabsf(h)>1) {if (v->music) m++; else s++;}
+            v->pos+=step;
+        }
+    }
+    pthread_mutex_unlock(&mux);
+    atomic_fetch_add(&music_frames,m);
+    atomic_fetch_add(&sfx_frames,s);
+    return AUDIO_DATA_CALLBACK_RESULT_VALID;
+}
+
+static bool start_output(void) {
+    if (renderer) return true;
+    OH_AudioStreamBuilder *b=NULL;
+    int rc=OH_AudioStreamBuilder_Create(&b,AUDIOSTREAM_TYPE_RENDERER);
+    if (!rc) rc=OH_AudioStreamBuilder_SetSamplingRate(b,RATE);
+    if (!rc) rc=OH_AudioStreamBuilder_SetChannelCount(b,2);
+    if (!rc) rc=OH_AudioStreamBuilder_SetSampleFormat(b,AUDIOSTREAM_SAMPLE_S16LE);
+    if (!rc) rc=OH_AudioStreamBuilder_SetRendererInfo(b,AUDIOSTREAM_USAGE_GAME);
+    if (!rc) rc=OH_AudioStreamBuilder_SetRendererWriteDataCallback(b,render,NULL);
+    if (!rc) rc=OH_AudioStreamBuilder_GenerateRenderer(b,&renderer);
+    if (b) OH_AudioStreamBuilder_Destroy(b);
+    if (!rc) rc=OH_AudioRenderer_Start(renderer);
+    LOG("OHAudio start rc=%{public}d",rc);
+    if (rc && renderer) {OH_AudioRenderer_Release(renderer);renderer=NULL;}
+    return rc==0;
+}
+void audio_suspend(bool pause) { atomic_store(&suspended,pause); }
+void audio_release(void) {
+    if (renderer) {
+        OH_AudioRenderer_Stop(renderer);
+        OH_AudioRenderer_Release(renderer);
+        renderer=NULL;
+    }
+    for (int i=1;i<MAX_CLIPS;++i) {free(clips[i].pcm);free(clips[i].path);}
+}
+void stsv_sound_pump(void) {
+    static unsigned reported;
+    if (!renderer) return;
+    unsigned m=atomic_load(&music_frames),s=atomic_load(&sfx_frames);
+    unsigned flags=(m>4096 ? 1:0)|(s>256 ? 2:0);
+    if (reported!=flags) {
+        reported=flags;
+        int64_t written=0;
+        OH_AudioRenderer_GetFramesWritten(renderer,&written);
+        LOG("OHAudio written=%{public}lld nonzero music=%{public}u sfx=%{public}u",
+            (long long)written,m,s);
+    }
+}
+static int reserve_clip(void) {
+    for (int i=1;i<MAX_CLIPS;++i) if (!clips[i].path && !clips[i].pcm) return i;
+    return 0;
+}
+static bool decoded(Clip *c) {
+    if (c->frames>0 && c->pcm && c->channels>=1 && c->channels<=2 && c->rate>0) return true;
+    free(c->pcm);
+    c->pcm=NULL;
+    return false;
+}
+static bool load_pcm(Clip *c) {
+    if (c->pcm) return true;
+    if (!c->path) return false;
+    c->frames=stb_vorbis_decode_filename(c->path,&c->channels,&c->rate,&c->pcm);
+    return decoded(c);
+}
+int32_t stsv_sound_load_path(const void *bytes,int32_t len) {
+    int slot=reserve_clip();
+    if (!slot || len<=0) return 0;
+    clips[slot].path=strndup(bytes,len);
+    return clips[slot].path ? slot:0;
+}
+static uint16_t le16(const uint8_t *p) {return p[0]|p[1]<<8;}
+static uint32_t le32(const uint8_t *p) {return le16(p)|((uint32_t)le16(p+2)<<16);}
+int32_t stsv_sound_load(const void *bytes,int32_t len) {
+    int slot=reserve_clip();
+    if (!slot || len<12) return 0;
+    const uint8_t *p=bytes;
+    Clip *c=clips+slot;
+    if (!memcmp(p,"RIFF",4) && !memcmp(p+8,"WAVE",4)) {
+        // Original UI click/hover WAVs contain broadcast metadata before the data chunk.
+        for (size_t off=12;off+8<=len;) {
+            uint32_t n=le32(p+off+4);
+            const uint8_t *v=p+off+8;
+            if (off+8+n>len) return 0;
+            if (!memcmp(p+off,"fmt ",4) && n>=16) {
+                if (le16(v)!=1 || le16(v+14)!=16) return 0;
+                c->channels=le16(v+2);c->rate=le32(v+4);
+            } else if (!memcmp(p+off,"data",4) && c->channels>0) {
+                c->frames=n/2/c->channels;
+                c->pcm=malloc(n);
+                if (c->pcm) memcpy(c->pcm,v,n);
+                break;
+            }
+            off+=8+n+(n&1);
+        }
+    } else c->frames=stb_vorbis_decode_memory(bytes,len,&c->channels,&c->rate,&c->pcm);
+    return decoded(c) ? slot:0;
+}
+void stsv_sound_free(int32_t slot) {
+    if (slot<=0 || slot>=MAX_CLIPS) return;
+    Clip *c=clips+slot;
+    pthread_mutex_lock(&mux);
+    for (int i=0;i<MAX_VOICES;i++) if (voices[i].clip==c) voices[i]=(Voice){0};
+    pthread_mutex_unlock(&mux);
+    free(c->pcm);free(c->path);*c=(Clip){0};
+}
+static Voice *get(int id) {
+    if (id<=0) return NULL;
+    Voice *v=&voices[id%MAX_VOICES];
+    return v->id==id ? v:NULL;
+}
+static int open_voice(int slot,float vol,float pitch,float pan,bool loop,bool music) {
+    if (slot<=0 || slot>=MAX_CLIPS || !load_pcm(clips+slot) || !start_output()) return -1;
+    int id=-1;
+    pthread_mutex_lock(&mux);
+    for (int i=0;i<MAX_VOICES;i++) {
+        Voice *v=&voices[++serial%MAX_VOICES];
+        if (v->music || v->active) continue;
+        id=serial;
+        *v=(Voice){clips+slot,0,vol,pitch,pan,!music,loop,music,id};
+        break;
+    }
+    pthread_mutex_unlock(&mux);
+    return id;
+}
+int32_t stsv_sound_play(int32_t b,float v,float p,float pan,int32_t loop) {
+    return open_voice(b,v,p,pan,loop,false);
+}
+#define CHANGE(id,expr) do { pthread_mutex_lock(&mux); Voice *v=get(id); \
+    if (v) { expr; } pthread_mutex_unlock(&mux); } while(0)
+void stsv_sound_stop(int32_t s) {CHANGE(s,v->active=false;v->pos=0);}
+void stsv_sound_pause(int32_t s) {CHANGE(s,v->active=false);}
+void stsv_sound_resume(int32_t s) {CHANGE(s,v->active=true);}
+void stsv_sound_set_volume(int32_t s,float volume) {CHANGE(s,v->volume=volume);}
+void stsv_sound_set_pitch(int32_t s,float pitch) {CHANGE(s,v->pitch=pitch);}
+void stsv_sound_set_looping(int32_t s,int32_t loop) {CHANGE(s,v->loop=loop);}
+static int64_t music(int slot) {
+    int id=open_voice(slot,1,1,0,false,true);
+    if (id>0) return id;
+    stsv_sound_free(slot);
+    return 0;
+}
+int64_t stsv_music_open(const void *data,int32_t len) {return music(stsv_sound_load(data,len));}
+int64_t stsv_music_open_path(const void *data,int32_t len) {return music(stsv_sound_load_path(data,len));}
+void stsv_music_free(int64_t h) {
+    int slot=0;
+    CHANGE(h,slot=(int)(v->clip-clips));
+    stsv_sound_free(slot);
+}
+void stsv_music_play(int64_t h) {stsv_sound_resume(h);}
+void stsv_music_pause(int64_t h) {stsv_sound_pause(h);}
+void stsv_music_stop(int64_t h) {stsv_sound_stop(h);}
+void stsv_music_update(int64_t h) {}
+int32_t stsv_music_is_playing(int64_t h) {
+    int playing=0;
+    CHANGE(h,playing=v->active);
+    return playing;
+}
+void stsv_music_set_volume(int64_t h,float volume) {stsv_sound_set_volume(h,volume);}
+void stsv_music_set_looping(int64_t h,int32_t loop) {stsv_sound_set_looping(h,loop);}

@@ -1,0 +1,126 @@
+> hvigor [32mhvigor client: Starting hvigor daemon.[39m
+> hvigor [32mHvigor Daemon started in 3.17 s[39m
+> hvigor [32mFinished :entry:clean... after 2 ms [39m
+> hvigor [32mFinished :entry:default@PreBuild... after 215 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@GenerateMetadata... after 5 ms [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 131 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 5 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 3 ms [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 9 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 383 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 5 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 9 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 9 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 1 s 59 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 3 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 4 s 995 ms [39m
+> hvigor WARN: When performing compilation for the x86_64 architecture:
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+
+> hvigor WARN: When performing compilation for the arm64-v8a architecture:
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+clang: warning: argument unused during compilation: '--gcc-toolchain=D:/OpenHarmony/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
+
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 10 s 238 ms [39m
+> hvigor [32mFinished :entry:default@ProcessLibs... after 380 ms [39m
+> hvigor [32mFinished :entry:default@DoNativeStrip... after 387 ms [39m
+> hvigor [32mFinished :entry:default@CacheNativeLibs... after 8 ms [39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 24 s 971 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 5 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 606 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 5 ms [39m
+> hvigor WARN: No signingConfig found for product default
+> hvigor [32mFinished :entry:default@SignHap... after 2 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 3 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 54 s 56 ms [39m

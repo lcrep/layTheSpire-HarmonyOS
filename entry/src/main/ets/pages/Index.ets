@@ -15,6 +15,8 @@ struct Index {
   @State progress: string = '正在加载游戏资源…'
   @State editing: boolean = false
   @State value: string = ''
+  private foreground: boolean = true
+  private visibleSurface: boolean = true
   private game?: Game
   private poll: number = -1
 
@@ -25,6 +27,7 @@ struct Index {
     }
     this.game = api
     api.start(host.resourceManager, host.filesDir)
+    this.syncVisibility()
     clearInterval(this.poll)
     this.poll = setInterval(() => {
       const status = api.status()
@@ -60,7 +63,23 @@ struct Index {
     }
   }
 
+  private syncVisibility(): void {
+    this.game?.suspend(!this.foreground || !this.visibleSurface)
+  }
+
+  onPageShow(): void {
+    this.foreground = true
+    this.syncVisibility()
+  }
+
+  onPageHide(): void {
+    this.foreground = false
+    this.syncVisibility()
+  }
+
   aboutToDisappear(): void {
+    this.foreground = false
+    this.syncVisibility()
     clearInterval(this.poll)
   }
 
@@ -69,7 +88,10 @@ struct Index {
       XComponent({ id: 'menu', type: XComponentType.SURFACE, libraryname: 'slaythespire' })
         .height('100%')
         .width('100%')
-        .onVisibleAreaChange([0.0], (visible: boolean) => { this.game?.suspend(!visible) })
+        .onVisibleAreaChange([0.0], (visible: boolean) => {
+          this.visibleSurface = visible
+          this.syncVisibility()
+        })
         .onLoad((api?: object) => {
           if (api) {
             this.begin(api as Game)
@@ -82,15 +104,17 @@ struct Index {
         Column() {
           Row({ space: 10 }) {
             TextInput({text: this.value, placeholder: '输入你的名字'})
-              .id('name').width(240).fontColor('#1A2730').backgroundColor('#F5F6F8').placeholderColor('#52646C').maxLength(16)
+              .id('name').width('45%').height(44).fontColor('#1A2730').backgroundColor('#F5F6F8').placeholderColor('#52646C').maxLength(16)
               .enterKeyType(EnterKeyType.Done)
               .onChange((s: string) => { this.value = s })
               .onSubmit(() => { this.commit() })
-            Button('完成').onClick(() => { this.commit() })
+            Button('完成').height(44).enabled(this.value.trim().length > 0).onClick(() => { this.commit() })
+            Button('取消').height(44).onClick(() => { this.value = ''; this.commit() })
           }.padding(12).backgroundColor('#EA22323B').borderRadius(16)
         }.padding({top: 12}).width('100%').height('100%')
          .backgroundColor('#40000000').onClick(() => {})
       }
-    }.width('100%').height('100%').backgroundColor(Color.Black)
+    }.width('100%').height('100%')
+     .backgroundColor(Color.Black)
   }
 }

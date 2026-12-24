@@ -9,6 +9,8 @@
 #include <unistd.h>
 #include <errno.h>
 #include <stdatomic.h>
+#include <time.h>
+#include <sys/resource.h>
 
 extern int menu_start(int argc,char **argv);
 
@@ -32,6 +34,10 @@ int32_t menu_path_byte(int32_t i) {
 
 #include "touch.h"
 static TouchQueue touches;
+static bool background;
+static atomic_bool trim_requested;
+int32_t sts_cancelled(void) { return touches.current.phase==CANCEL; }
+int32_t sts_trim_requested(void) { return atomic_exchange(&trim_requested,false); }
 static int view_width, view_height, game_width, game_height;
 
 // Game layout and font atlases are initialized once per process.
@@ -50,10 +56,11 @@ static void touch(OH_NativeXComponent *c,void *w) {
         default: return;
     }
     pthread_mutex_lock(&lock);
-    if (window==w && game_width && game_height) {
+    if (!background && window==w && game_width && game_height) {
         Touch t={coordinate(e.x,view_width,game_width),
                  coordinate(e.y,view_height,game_height),phase};
-        enqueue_touch(&touches,e.id,t);
+        if (phase==RELEASE) finish_touch(&touches,e.id,t,game_height/36+1);
+        else enqueue_touch(&touches,e.id,t);
     }
     pthread_mutex_unlock(&lock);
 }
@@ -112,6 +119,33 @@ static bool bind_surface(void) {
     return true;
 }
 void stsv_set_vsync(int32_t enabled) {eglSwapInterval(display,enabled?1:0);}
+// Rolling 600-frame histogram; ignore time spent waiting for a surface or resume.
+static uint64_t prev_us;
+static void sample_frame(void) {
+    static unsigned buckets[251], samples, long_frames;
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC,&now);
+    uint64_t us=(uint64_t)now.tv_sec*1000000 + now.tv_nsec/1000;
+    uint64_t last=prev_us;
+    prev_us=us;
+    if (!last) return;
+    unsigned ms=(unsigned)((us-last+500)/1000);
+    ++buckets[ms<250 ? ms:250];
+    if (ms>33) ++long_frames;
+    if (++samples!=600) return;
+    unsigned p50=0,p95=0;
+    for(unsigned i=0,n=0;i<=250;i++) {
+        if(n<300) p50=i;
+        if(n<570) p95=i;
+        n+=buckets[i];
+    }
+    struct rusage usage={0};
+    getrusage(RUSAGE_SELF,&usage);
+    LOG("[perf] frames=600 p50ms=%{public}u p95ms=%{public}u over33ms=%{public}u maxrss=%{public}ld",
+        p50,p95,long_frames,(long)usage.ru_maxrss);
+    samples=long_frames=0;
+    memset(buckets,0,sizeof buckets);
+}
 void stsv_swap_buffers(void) {
     static unsigned frame;
     if (frame<5 || !(frame%600)) {
@@ -119,10 +153,13 @@ void stsv_swap_buffers(void) {
     }
     ++frame;
     pthread_mutex_lock(&lock);
+    if (background || !window || generation!=attached) prev_us=0;
+    while (background || !window) pthread_cond_wait(&ready,&lock);
     bool bound=bind_surface();
     pthread_mutex_unlock(&lock);
     if (bound && eglSwapBuffers(display,surface)) {
         if (state==PREPARING) state=RUNNING;
+        sample_frame();
     } else {
         LOG("swap error %{public}x",eglGetError());
         detach();
@@ -186,8 +223,7 @@ static void created(OH_NativeXComponent *c,void *w) {
 static void changed(OH_NativeXComponent *c,void *w) {created(c,w);}
 static void destroyed(OH_NativeXComponent *c,void *w) {
     pthread_mutex_lock(&lock);
-    if (w==window) {window=NULL;++generation;}
-    cancel_touch(&touches);
+    if (w==window) {window=NULL;++generation;cancel_touch(&touches);}
     pthread_mutex_unlock(&lock);
 }
 static OH_NativeXComponent_Callback callbacks={created,changed,destroyed,touch};
@@ -197,12 +233,15 @@ static napi_value suspend_game(napi_env env,napi_callback_info info) {
     bool paused=false;
     napi_get_cb_info(env,info,&argc,args,NULL,NULL);
     if (argc && napi_get_value_bool(env,args[0],&paused)==napi_ok) {
-        if (paused) {
-            pthread_mutex_lock(&lock);
-            cancel_touch(&touches);
-            pthread_mutex_unlock(&lock);
+        pthread_mutex_lock(&lock);
+        if (background!=paused) {
+            background=paused;
+            if (paused) cancel_touch(&touches);
+            else pthread_cond_broadcast(&ready);
+            atomic_store(&trim_requested,true);
+            audio_suspend(paused);
         }
-        audio_suspend(paused);
+        pthread_mutex_unlock(&lock);
     }
     napi_get_undefined(env,&result);
     return result;

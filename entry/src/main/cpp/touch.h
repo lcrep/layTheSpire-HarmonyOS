@@ -48,7 +48,19 @@ static inline void enqueue_touch(TouchQueue *q, int32_t id, Touch t) {
     q->count++;
 }
 
+// Fast swipes may arrive as DOWN, UP with no MOVE. Give the game a frame
+// at the final drag point so its targeting and drop-zone state can catch up.
+static inline void finish_touch(TouchQueue *q,int32_t id,Touch up,int threshold) {
+    if (!q->active || id!=q->owner) return;
+    Touch last=q->count ? q->events[(q->first+q->count-1)%CAPACITY] : q->current;
+    int64_t dx=(int64_t)up.x-last.x, dy=(int64_t)up.y-last.y;
+    if (dx*dx+dy*dy >= (int64_t)threshold*threshold)
+        enqueue_touch(q,id,(Touch){up.x,up.y,DRAG});
+    enqueue_touch(q,id,up);
+}
+
 static inline bool advance_touch(TouchQueue *q) {
+    if (q->current.phase == CANCEL) q->current.phase = IDLE;
     if (q->count) {
         q->current = q->events[q->first];
         q->first = (q->first + 1) % CAPACITY;

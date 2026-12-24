@@ -10,5 +10,6 @@
 /local.properties
 /entry/src/main/resources/rawfile/desktop.bin
 /dist/
+/results/*.log
 *.hap
 *.app

@@ -1,0 +1,25 @@
+PASS: coordinates, edge ordering, multitouch ownership, drag coalescing, release, cancellation, ring wrap and overflow
+PASS: music buffer wrap, capacity, underrun, loop, rewind and completion
+Reproduced old 2844x1260 confirm at x=1305 triggers cancel
+PASS 2844x1260 confirm / gap / cancel / end-turn bounds
+PASS 2400x1080 confirm / gap / cancel / end-turn bounds
+PASS 1920x1080 confirm / gap / cancel / end-turn bounds
+PASS 1280x720 confirm / gap / cancel / end-turn bounds
+PASS 2560x1600 confirm / gap / cancel / end-turn bounds
+PASS touchscreen default, disable, enable, reopen options and cursor sync (in memory)
+PASS manual pause and single completion callback (mock native state)
+PASS 2844x1260 inset 58.3 px, battle name, keys, endless icon, save animation, settings, deck, map and timer hitboxes
+PASS 2400x1080 inset 50.0 px, battle name, keys, endless icon, save animation, settings, deck, map and timer hitboxes
+PASS 1920x1080 inset 50.0 px, battle name, keys, endless icon, save animation, settings, deck, map and timer hitboxes
+PASS 1280x720 inset 33.3 px, battle name, keys, endless icon, save animation, settings, deck, map and timer hitboxes
+PASS 2560x1600 inset 66.7 px, battle name, keys, endless icon, save animation, settings, deck, map and timer hitboxes
+PASS slow frames after 101/400/310/1500ms stalls reach redraw
+PASS MonsterRoom 20 cached restarts, disk fallback, timeout, slot isolation
+PASS MonsterRoomElite 20 cached restarts, disk fallback, timeout, slot isolation
+PASS MonsterRoomBoss 20 cached restarts, disk fallback, timeout, slot isolation
+PASS EventRoom 20 cached restarts, disk fallback, timeout, slot isolation
+PASS ShopRoom 20 cached restarts, disk fallback, timeout, slot isolation
+PASS RestRoom 20 cached restarts, disk fallback, timeout, slot isolation
+PASS TreasureRoom 20 cached restarts, disk fallback, timeout, slot isolation
+PASS TreasureRoomBoss 20 cached restarts, disk fallback, timeout, slot isolation
+PASS NeowRoom 20 cached restarts, disk fallback, timeout, slot isolation

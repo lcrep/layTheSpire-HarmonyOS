@@ -91,7 +91,19 @@ public final class MobileLayout {
         String root="com/megacrit/cardcrawl/";
         String hook="com/stsvita/backend/RoomRestart";
         int count=0;
-        if (cls.name.equals(root+"saveAndContinue/SaveAndContinue") && m.name.equals("save")) {
+        if (cls.name.equals(root+"dungeons/AbstractDungeon") && m.name.equals("reset") && m.desc.equals("()V")) {
+            // SaveFile prefers nextRoom over currMapNode, even on the next run's Neow save.
+            for (var n:m.instructions.toArray()) {
+                if (n instanceof FieldInsnNode f && f.getOpcode()==PUTSTATIC && f.owner.equals(cls.name)
+                        && f.name.equals("currMapNode") && f.getPrevious().getOpcode()==ACONST_NULL) {
+                    var clear=new InsnList();
+                    clear.add(new InsnNode(ACONST_NULL));
+                    clear.add(new FieldInsnNode(PUTSTATIC,cls.name,"nextRoom",f.desc));
+                    m.instructions.insert(n,clear);
+                    count++;
+                }
+            }
+        } else if (cls.name.equals(root+"saveAndContinue/SaveAndContinue") && m.name.equals("save")) {
             for (var n:m.instructions.toArray()) {
                 if (n instanceof MethodInsnNode call && call.owner.equals("com/google/gson/Gson")
                         && call.name.equals("toJson")) {
@@ -219,6 +231,7 @@ public final class MobileLayout {
             patch(game,out,"vfx/ObtainKeyEffect",1);
             patch(game,out,"core/Settings",2);
             patch(game,out,"core/CardCrawlGame",6);
+            patch(game,out,"dungeons/AbstractDungeon",1);
             patch(game,out,"saveAndContinue/SaveAndContinue",1);
             patch(game,out,"screens/options/SettingsScreen",4);
             patch(game,out,"screens/options/GiantToggleButton",1);

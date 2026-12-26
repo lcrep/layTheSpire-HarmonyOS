@@ -57,6 +57,11 @@ public final class RoomRestart {
         messageTime=0;
     }
 
+    // Both ordinary map nodes and question marks can produce these fights.
+    private static boolean normalOrElite(AbstractRoom room) {
+        return room.getClass()==MonsterRoom.class || room.getClass()==MonsterRoomElite.class;
+    }
+
     private static boolean visible() {
         if (CardCrawlGame.mode!=CardCrawlGame.GameMode.GAMEPLAY || CardCrawlGame.loadingSave
                 || AbstractDungeon.screen!=AbstractDungeon.CurrentScreen.SETTINGS
@@ -71,9 +76,8 @@ public final class RoomRestart {
         var room=node.room;
         if (room instanceof EventRoom || room instanceof TreasureRoomBoss || room instanceof NeowRoom
                 || room instanceof ShopRoom || room instanceof RestRoom || room instanceof TreasureRoom) return true;
-        return (room.getClass()==MonsterRoom.class || room.getClass()==MonsterRoomElite.class
-                || room.getClass()==MonsterRoomBoss.class) && !room.combatEvent && !room.isBattleOver
-                && room.phase==AbstractRoom.RoomPhase.COMBAT;
+        return (normalOrElite(room) || (room.getClass()==MonsterRoomBoss.class && !room.combatEvent))
+                && !room.isBattleOver && room.phase==AbstractRoom.RoomPhase.COMBAT;
     }
 
     private static Hitbox control() {
@@ -190,7 +194,7 @@ public final class RoomRestart {
         // The game writes ENTER_ROOM before rolling a question mark's actual room.
         boolean rolledEvent=save!=null && EventRoom.class.getName().equals(save.current_room)
                 && (node.room instanceof ShopRoom || node.room instanceof TreasureRoom
-                    || node.room.getClass()==MonsterRoom.class);
+                    || (node.room.combatEvent && normalOrElite(node.room)));
         if (save==null || save.post_combat || Settings.seed==null || save.seed!=Settings.seed.longValue()
                 || save.floor_num!=AbstractDungeon.floorNum || save.act_num!=AbstractDungeon.actNum
                 || save.level_name==null || !save.level_name.equals(AbstractDungeon.id)

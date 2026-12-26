@@ -87,6 +87,23 @@ class RestartTest extends URLClassLoader {
         return loadClass(name).getField(field).get(null);
     }
     static void check(boolean ok,String msg) { if(!ok) throw new AssertionError(msg); }
+    // The headless menu skips the real dungeon reset. Verify the patched reset
+    // drops the previous destination before a new game's first ENTER_ROOM save.
+    void checkDungeonReset() throws Exception {
+        var dungeon=new ClassNode();
+        try (var in=findResource(DUNGEON.replace('.','/')+".class").openStream()) {
+            new ClassReader(in).accept(dungeon,ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        var reset=dungeon.methods.stream().filter(m->m.name.equals("reset") && m.desc.equals("()V"))
+                .findFirst().orElseThrow();
+        var cleared=new HashSet<String>();
+        for (var ins:reset.instructions) {
+            if (ins instanceof FieldInsnNode field && field.getOpcode()==PUTSTATIC
+                    && field.owner.equals(dungeon.name) && field.getPrevious().getOpcode()==ACONST_NULL)
+                cleared.add(field.name);
+        }
+        check(cleared.containsAll(List.of("currMapNode","nextRoom")),"stale map node at Neow");
+    }
     // Exercise the timing check at the start of the patched render() with
     // real backend frame timing. An early return skips BOTH clear and cover,
     // but VitaGraphics.endFrame() still presents the old back buffer.
@@ -137,6 +154,7 @@ class RestartTest extends URLClassLoader {
         }
     }
     void run() throws Exception {
+        checkDungeonReset();
         checkSlowFrame();
         loadClass("com.stsvita.gen.TypeManifest").getMethod("install").invoke(null);
         String config=ROOT+"core.Settings";
@@ -157,7 +175,6 @@ class RestartTest extends URLClassLoader {
         set(overlay,"cancelButton",back);
         set(DUNGEON,"overlayMenu",overlay);
         set(DUNGEON,"id","Exordium");
-        set(DUNGEON,"floorNum",3);
         set(DUNGEON,"actNum",1);
         set(DUNGEON,"isScreenUp",true);
         set(DUNGEON,"screen",get(DUNGEON+"$CurrentScreen","SETTINGS"));
@@ -184,18 +201,26 @@ class RestartTest extends URLClassLoader {
              "cards":[{"id":"Strike_R","upgrades":0,"misc":0}],"potions":[],"relics":[],"relic_counters":[],
              "common_relics":[],"uncommon_relics":[],"rare_relics":[],"boss_relics":[],"shop_relics":[],
              "path_x":[],"path_y":[],"monster_list":[],"elite_monster_list":[],"boss_list":[],"event_list":[],
-             "current_room":"ROOM"}
+             "current_room":"ROOM","chose_neow_reward":false}
             """;
-        for(String kind:List.of("MonsterRoom","MonsterRoomElite","MonsterRoomBoss","EventRoom",
+        for(String scenario:List.of("MonsterRoom","MonsterRoomElite","MonsterRoomBoss",
+                "?MonsterRoom","?MonsterRoomElite","EventRoom",
                 "ShopRoom","RestRoom","TreasureRoom","TreasureRoomBoss","NeowRoom")) {
-            var room=make((kind.equals("NeowRoom")?"neow.":"rooms.")+kind);
+            boolean rolledCombat=scenario.startsWith("?");
+            String kind=rolledCombat ? scenario.substring(1) : scenario;
+            boolean neow=kind.equals("NeowRoom");
+            var room=make((neow?"neow.":"rooms.")+kind);
             set(node,"room",room);
+            set(room,"combatEvent",rolledCombat);
             set(room,"phase",get(ROOT+"rooms.AbstractRoom$RoomPhase","COMBAT"));
-            int x=kind.endsWith("Boss") ? -1 : 2;
-            int y=kind.endsWith("Boss") ? 15 : 2;
+            int floor=neow ? 0 : 3;
+            int x=neow ? 0 : kind.endsWith("Boss") ? -1 : 2;
+            int y=neow ? -1 : kind.endsWith("Boss") ? 15 : 2;
+            set(DUNGEON,"floorNum",floor);
             set(node,"x",x);
             set(node,"y",y);
-            String valid=fixture.replace("ROOM",room.getClass().getName())
+            String savedRoom=rolledCombat ? ROOT+"rooms.EventRoom" : room.getClass().getName();
+            String valid=fixture.replace("ROOM",savedRoom).replace("floor_num\":3","floor_num\":"+floor)
                 .replace("room_x\":0","room_x\":"+x).replace("room_y\":0","room_y\":"+y);
             set(GAME,"startOver",false);
             set(GAME,"loadingSave",false);
@@ -209,18 +234,16 @@ class RestartTest extends URLClassLoader {
             set(popup,"shown",false);
             check(!(boolean)get(GAME,"startOver"),"clicked through popup");
             if (kind.startsWith("Monster")) {
-                set(room,"combatEvent",true);
-                tap(160,160);
-                set(room,"combatEvent",false);
                 set(room,"isBattleOver",true);
                 tap(160,160);
+                reset.invoke(null);
                 set(room,"isBattleOver",false);
-                check(!(boolean)get(GAME,"startOver"),"event or rewards");
+                check(!(boolean)get(GAME,"startOver"),scenario+" allowed restart after battle");
             }
             for(String bad:new String[]{null,"{",valid.replace("false","true"),valid.replace("Exordium","TheCity"),
-                    valid.replace("802123","802124"),valid.replace("floor_num\":3","floor_num\":5"),
+                    valid.replace("802123","802124"),valid.replace("floor_num\":"+floor,"floor_num\":5"),
                     valid.replace("room_x\":"+x,"room_x\":5"),valid.replace("room_y\":"+y,"room_y\":1"),
-                    valid.replace(kind,"OtherRoom"),valid.replace("relics","invalid")}) {
+                    valid.replace(savedRoom,"OtherRoom"),valid.replace("relics","invalid")}) {
                 open.invoke(null);
                 set(FILES,"fixture",bad);
                 tap(160,160);
@@ -228,13 +251,13 @@ class RestartTest extends URLClassLoader {
                 check(!(boolean)get(GAME,"startOver"),"invalid save accepted "+bad);
             }
             open.invoke(null);
-            if (kind.equals("NeowRoom")) {
+            if (neow) {
                 var capture=loadClass(HOOK).getMethod("capture",String.class,loadClass(ROOT+"saveAndContinue.SaveFile"));
                 var entry=make("saveAndContinue.SaveFile");
                 set(entry,"current_room",room.getClass().getName());
                 capture.invoke(null,valid,entry);
                 set(entry,"chose_neow_reward",true);
-                String after=valid.replace("61","75");
+                String after=valid.replace("61","75").replace("chose_neow_reward\":false","chose_neow_reward\":true");
                 capture.invoke(null,after,entry);
                 set(FILES,"fixture",after);
             } else if (kind.equals("ShopRoom") || kind.equals("TreasureRoom")) {
@@ -246,7 +269,7 @@ class RestartTest extends URLClassLoader {
             settings.getClass().getMethod("render",loadClass("com.badlogic.gdx.graphics.g2d.SpriteBatch"))
                     .invoke(settings,new Object[]{null});
             reset.invoke(null);
-            check((boolean)get(GAME,"startOver"),kind+" did not restart");
+            check((boolean)get(GAME,"startOver"),scenario+" did not restart");
             set(FILES,"fixture",null);
             tap(160,160);
             next.invoke(null,menu);
@@ -299,7 +322,7 @@ class RestartTest extends URLClassLoader {
             next.invoke(null,menu);
             check(!(boolean)get(GAME,"loadingSave") && load.invoke(null,hero)==null,"slot mismatch");
             set(GAME,"saveSlot",1);
-            System.out.println("PASS "+kind+" 20 cached restarts, disk fallback, timeout, slot isolation");
+            System.out.println("PASS "+scenario+" 20 cached restarts, disk fallback, timeout, slot isolation");
         }
     }
     public static void main(String[] args) throws Exception {
